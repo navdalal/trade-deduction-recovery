@@ -69,3 +69,7 @@ only what it is granted.
   week, so rules-only and model select almost the same claims (model vs rules −0.6%, 95% CI −1.1% to 0.0%: no claim).
   Added an **exploratory** sensitivity check at K = 10 and K = 20 per week, using the same split, truth and bootstrap. It is
   reported separately and never replaces the K = 35 headline. The original K = 35 results stay as they are.
+- **2026-12-07 (before any Genie result):** the benchmark grew from 12 to 15 questions (all 15 proposed questions were
+  accepted). Target: ≥ 12 of 15 (80%). Time words are defined against the latest data month, not the calendar: "last 12
+  months" = the 12 claim months ending with the latest month in the data; "last quarter" = the last complete calendar quarter
+  before it; "this quarter" = the quarter containing it; "next 10 days" = `days_left` between 0 and 10.
