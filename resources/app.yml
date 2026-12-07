@@ -1,0 +1,22 @@
+resources:
+  apps:
+    deduction_app:
+      name: svf-deduction-recovery
+      description: Saffron Valley Foods (fictional) deduction recovery - overview, worklist, case actions and Ask Genie. Runs as the signed-in user.
+      source_code_path: ../src/app
+      user_api_scopes: [sql, dashboards.genie]
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: genie-space
+          genie_space:
+            name: deduction-genie
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+        - name: lakebase
+          postgres:
+            branch: projects/${var.lakebase_project}/branches/production
+            database: projects/${var.lakebase_project}/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE

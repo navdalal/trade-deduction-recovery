@@ -1,0 +1,10 @@
+command: ["python", "app.py"]
+env:
+  - name: WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: CATALOG_SCHEMA
+    value: nd_fe_bar_catalog.deductions
+  - name: LAKEBASE_ENDPOINT
+    value: projects/deduction-ops/branches/production/endpoints/primary

@@ -2,7 +2,7 @@
 refreshed every run, human-owned columns (status, owner, notes, ...) are never overwritten, and new cases get a history row.
 Then copies case status back to Delta (case_status) so Genie and the CFO view see what analysts did. Prints a JSON summary."""
 import argparse, json
-import pandas as pd, psycopg
+import pandas as pd, psycopg, psycopg.sql
 from databricks.sdk import WorkspaceClient
 from pyspark.sql import SparkSession
 
@@ -35,6 +35,13 @@ def connect():
 
 with connect() as cx:
     cx.execute(DDL)
+    try:  # let the app's service principal read cases and write analyst actions (the schema is owned by the job identity)
+        sp = w.apps.get("svf-deduction-recovery").service_principal_client_id
+        if cx.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [sp]).fetchone():
+            for g in ("GRANT USAGE ON SCHEMA ops TO {r}", "GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA ops TO {r}", "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA ops TO {r}"):
+                cx.execute(g.format(r=psycopg.sql.Identifier(sp).as_string(cx)))
+    except Exception as ex:
+        print("app grant skipped:", type(ex).__name__)
     existing = {r[0] for r in cx.execute("SELECT deduction_key FROM ops.cases")}
     src = spark.sql(f"""
       WITH d AS (SELECT * FROM {S}.dispute_drafts_history WHERE drafted_at = (SELECT max(drafted_at) FROM {S}.dispute_drafts_history))

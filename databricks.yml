@@ -22,6 +22,8 @@ variables:
     default: deduction-ops
   top_n:
     default: "50"
+  genie_space_id:
+    description: created by src/genie/deploy_space.py; pass at deploy time (--var genie_space_id=...), never committed
 
 targets:
   dev:
