@@ -17,7 +17,7 @@ variables:
     default: databricks-claude-sonnet-4-6
   judge_endpoint:
     description: judges the drafts (GPT family, different from the drafter)
-    default: databricks-gpt-5-mini
+    default: databricks-gpt-5-4-mini
   lakebase_project:
     default: deduction-ops
   top_n:

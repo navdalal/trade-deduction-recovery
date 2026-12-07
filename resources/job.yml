@@ -16,10 +16,15 @@ resources:
 
     deduction_cycle:
       name: svf-deduction-cycle
-      description: Weekly cycle when new portal files land. Governance, pipeline refresh, then (added in later steps) scoring, drafting, evaluation and Lakebase sync.
+      description: The weekly cycle when new portal files land. Governance, pipeline refresh, scoring, AI drafting and judging, then Lakebase sync.
       max_concurrent_runs: 1
       queue:
         enabled: true
+      parameters:
+        - name: retrain
+          default: "false"
+        - name: prompt_version
+          default: "v2"
       tasks:
         - task_key: apply_governance
           sql_task:
@@ -30,3 +35,30 @@ resources:
           depends_on: [{task_key: apply_governance}]
           pipeline_task:
             pipeline_id: ${resources.pipelines.deduction_pipeline.id}
+        - task_key: score_deductions
+          depends_on: [{task_key: refresh_pipeline}]
+          spark_python_task:
+            python_file: ../src/ai/train_score.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--retrain", "{{job.parameters.retrain}}"]
+          environment_key: ml
+        - task_key: draft_disputes
+          depends_on: [{task_key: score_deductions}]
+          sql_task:
+            file:
+              path: ../src/ai/draft_disputes.sql
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              llm_endpoint: ${var.llm_endpoint}
+              top_n: ${var.top_n}
+              prompt_version: "{{job.parameters.prompt_version}}"
+        - task_key: evaluate_drafts
+          depends_on: [{task_key: draft_disputes}]
+          spark_python_task:
+            python_file: ../src/ai/evaluate_drafts.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--judge_endpoint", "${var.judge_endpoint}"]
+          environment_key: ml
+      environments:
+        - environment_key: ml
+          spec:
+            environment_version: "4"
+            dependencies: ["mlflow[databricks]>=3.1", "scikit-learn>=1.4"]
