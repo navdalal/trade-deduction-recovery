@@ -1,0 +1,15 @@
+resources:
+  pipelines:
+    deduction_pipeline:
+      name: svf-deduction-pipeline
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      channel: CURRENT
+      libraries:
+        - file:
+            path: ../src/pipeline/ingest.sql
+        - file:
+            path: ../src/pipeline/gold.sql
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${var.schema}/landing
