@@ -80,8 +80,9 @@ SELECT *,
 FROM f;
 
 CREATE OR REFRESH MATERIALIZED VIEW account_kpis_monthly
+WITH ROW FILTER nd_fe_bar_catalog.deductions.f_account_visible ON (portal, region)
 COMMENT 'One row per account and month: deductions, rule-flagged disputable $, and (from AR history) recovered $ and days to resolve.' AS
-SELECT v.account_id, v.account_name, v.channel, v.region, v.claim_month,
+SELECT v.account_id, v.account_name, v.channel, v.portal, v.region, v.claim_month,
   count(*) AS deductions, CAST(sum(v.amount) AS DECIMAL(14,2)) AS deductions_amount,
   count_if(v.rule_score > 0) AS flagged_deductions, CAST(sum(v.disputable_amount) AS DECIMAL(14,2)) AS flagged_disputable_amount,
   count_if(h.reviewed) AS reviewed_deductions, CAST(coalesce(sum(h.recovered_amount), 0) AS DECIMAL(14,2)) AS recovered_amount,

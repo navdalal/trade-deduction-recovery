@@ -13,3 +13,20 @@ resources:
         - environment_key: default
           spec:
             environment_version: "4"
+
+    deduction_cycle:
+      name: svf-deduction-cycle
+      description: Weekly cycle when new portal files land. Governance, pipeline refresh, then (added in later steps) scoring, drafting, evaluation and Lakebase sync.
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      tasks:
+        - task_key: apply_governance
+          sql_task:
+            file:
+              path: ../src/governance/governance.sql
+            warehouse_id: ${var.warehouse_id}
+        - task_key: refresh_pipeline
+          depends_on: [{task_key: apply_governance}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.deduction_pipeline.id}
