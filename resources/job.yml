@@ -57,8 +57,14 @@ resources:
             python_file: ../src/ai/evaluate_drafts.py
             parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--judge_endpoint", "${var.judge_endpoint}"]
           environment_key: ml
+        - task_key: sync_lakebase
+          depends_on: [{task_key: draft_disputes}]
+          spark_python_task:
+            python_file: ../src/serve/lakebase_sync.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--project", "${var.lakebase_project}", "--top_n", "${var.top_n}"]
+          environment_key: ml
       environments:
         - environment_key: ml
           spec:
             environment_version: "4"
-            dependencies: ["mlflow[databricks]>=3.1", "scikit-learn>=1.4"]
+            dependencies: ["mlflow[databricks]>=3.1", "scikit-learn>=1.4", "psycopg[binary]>=3.1"]
