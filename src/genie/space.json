@@ -1,0 +1,103 @@
+{
+  "title": "Saffron Valley Foods - Deduction Recovery",
+  "description": "Ask about retailer deductions, what is disputable, what is expiring, what the team recovered and what the analysts are working on. Governed: you only see the accounts your role allows; pricing is masked for some roles.",
+  "tables": {
+    "nd_fe_bar_catalog.deductions.deduction_scored": "One row per retailer deduction claim with validation flags, disputable amount, model probability and dispute priority.",
+    "nd_fe_bar_catalog.deductions.account_kpis_monthly": "One row per account and claim month: total deductions, flagged disputable $, reviewed claims, recovered $ and days to resolve.",
+    "nd_fe_bar_catalog.deductions.case_status": "The analysts' dispute queue (from Lakebase): one row per case with its current status.",
+    "nd_fe_bar_catalog.deductions.file_reconciliation": "One row per retailer portal file: manifest count and $ versus what landed; RECONCILED or BREAK."
+  },
+  "joins": [
+    "nd_fe_bar_catalog.deductions.deduction_scored.deduction_key = nd_fe_bar_catalog.deductions.case_status.deduction_key",
+    "nd_fe_bar_catalog.deductions.deduction_scored.account_id = nd_fe_bar_catalog.deductions.account_kpis_monthly.account_id AND nd_fe_bar_catalog.deductions.deduction_scored.claim_month = nd_fe_bar_catalog.deductions.account_kpis_monthly.claim_month"
+  ],
+  "instructions": [
+    "Purpose: help the CFO and the Director of Customer Financial Services at Saffron Valley Foods (fictional) recover invalid retailer deductions before the dispute window closes. All data is synthetic.",
+    "Units: all money columns are US dollars. Report shares as percentages (0-100) of dollars, not counts, unless the user asks for counts.",
+    "Time: 'today' means the latest data, not the calendar date. The latest month M = max(claim_month). 'Last 12 months' = claim_month > add_months(M, -12). 'Last 6 months' = claim_month > add_months(M, -6). 'This quarter' = claim_month >= date_trunc('QUARTER', M). 'Last quarter' = claim_month >= add_months(date_trunc('QUARTER', M), -3) AND claim_month < date_trunc('QUARTER', M).",
+    "Portal values are exactly 'A' (Portal A, grocery chains) and 'B' (Portal B, distributors and club stores). Filter portal = 'A' or portal = 'B', never 'Portal A'.",
+    "Definitions: flagged or disputable = rule_score > 0, valued with disputable_amount. Open = claim_status = 'OPEN'. Expiring claims = open AND rule_score > 0 AND days_left BETWEEN 0 AND 10. Recovered = recovered_amount in account_kpis_monthly. Leakage = flagged_but_auto_cleared_amount (flagged money cleared without review). In dispute = case_status.status = 'DISPUTED', valued with recoverable_amount.",
+    "Priority: the dispute order is priority_rank (1 = first) among open claims. Never rank by p_invalid alone.",
+    "Validation findings are the boolean columns f_duplicate, f_rate_above_agreement, f_outside_promo_window, f_no_promotion, f_full_delivery, f_price_matches_list; rule_reasons explains them in words.",
+    "Average days to resolve must be weighted by reviewed_deductions, never a plain average of monthly averages.",
+    "Do not answer questions about individual people; there are none in this data. Use deduction_scored for claim-level questions and account_kpis_monthly for monthly totals and recovery."
+  ],
+  "examples": [
+    {
+      "question": "Which validation finding accounts for the most disputable dollars among open claims?",
+      "sql": "SELECT finding, round(sum(disputable_amount), 2) AS disputable_usd FROM nd_fe_bar_catalog.deductions.deduction_scored LATERAL VIEW stack(6, 'duplicate', f_duplicate, 'rate above agreement', f_rate_above_agreement, 'outside promo window', f_outside_promo_window, 'no promotion on file', f_no_promotion, 'full delivery per POD', f_full_delivery, 'price matches contract', f_price_matches_list) t AS finding, hit WHERE claim_status = 'OPEN' AND hit GROUP BY finding ORDER BY disputable_usd DESC"
+    },
+    {
+      "question": "What is the average time to resolve reviewed deductions, by channel?",
+      "sql": "SELECT channel, round(sum(avg_days_to_resolve_reviewed * reviewed_deductions) / sum(reviewed_deductions), 1) AS avg_days_to_resolve FROM nd_fe_bar_catalog.deductions.account_kpis_monthly WHERE avg_days_to_resolve_reviewed IS NOT NULL GROUP BY channel ORDER BY channel"
+    }
+  ],
+  "sample_questions": [
+    "How many open claims expire in the next 10 days, and what are they worth?",
+    "What are the top 10 open claims to dispute, with account and reason?",
+    "How much flagged money was cleared without anyone reviewing it in the last 12 months?",
+    "How many cases are in each status in the dispute queue?"
+  ],
+  "benchmarks": [
+    {
+      "q": "How much did retailers deduct in the last 12 months, and how much of it was flagged as disputable?",
+      "sql": "SELECT sum(deductions_amount) AS total_deductions, sum(flagged_disputable_amount) AS flagged_disputable FROM nd_fe_bar_catalog.deductions.account_kpis_monthly WHERE claim_month > add_months((SELECT max(claim_month) FROM nd_fe_bar_catalog.deductions.account_kpis_monthly), -12)"
+    },
+    {
+      "q": "What share of last quarter's deductions was flagged as disputable, by deduction type?",
+      "sql": "WITH m AS (SELECT date_trunc('QUARTER', max(claim_month)) AS q FROM nd_fe_bar_catalog.deductions.deduction_scored) SELECT deduction_type, 100 * sum(disputable_amount) / sum(amount) AS flagged_share_pct FROM nd_fe_bar_catalog.deductions.deduction_scored, m WHERE claim_month >= add_months(m.q, -3) AND claim_month < m.q GROUP BY deduction_type ORDER BY deduction_type"
+    },
+    {
+      "q": "Which 5 accounts have the most disputable deduction dollars?",
+      "sql": "SELECT account_name, sum(disputable_amount) AS disputable_usd FROM nd_fe_bar_catalog.deductions.deduction_scored GROUP BY account_name ORDER BY disputable_usd DESC LIMIT 5"
+    },
+    {
+      "q": "How much did we recover from deductions each month over the last 6 months?",
+      "sql": "SELECT claim_month, sum(recovered_amount) AS recovered_usd FROM nd_fe_bar_catalog.deductions.account_kpis_monthly WHERE claim_month > add_months((SELECT max(claim_month) FROM nd_fe_bar_catalog.deductions.account_kpis_monthly), -6) GROUP BY claim_month ORDER BY claim_month"
+    },
+    {
+      "q": "How much flagged money was cleared without anyone reviewing it in the last 12 months?",
+      "sql": "SELECT sum(flagged_but_auto_cleared_amount) AS leakage_usd FROM nd_fe_bar_catalog.deductions.account_kpis_monthly WHERE claim_month > add_months((SELECT max(claim_month) FROM nd_fe_bar_catalog.deductions.account_kpis_monthly), -12)"
+    },
+    {
+      "q": "What is the monthly trend of total deductions?",
+      "sql": "SELECT claim_month, sum(deductions_amount) AS deductions_usd FROM nd_fe_bar_catalog.deductions.account_kpis_monthly GROUP BY claim_month ORDER BY claim_month"
+    },
+    {
+      "q": "How many open claims expire in the next 10 days, and what are they worth?",
+      "sql": "SELECT count(*) AS expiring_claims, sum(disputable_amount) AS disputable_usd FROM nd_fe_bar_catalog.deductions.deduction_scored WHERE claim_status = 'OPEN' AND rule_score > 0 AND days_left BETWEEN 0 AND 10"
+    },
+    {
+      "q": "What are the top 10 open claims to dispute, with account and reason?",
+      "sql": "SELECT priority_rank, claim_id, account_name, disputable_amount, rule_reasons FROM nd_fe_bar_catalog.deductions.deduction_scored WHERE claim_status = 'OPEN' AND priority_rank <= 10 ORDER BY priority_rank"
+    },
+    {
+      "q": "How many cases are in each status in the dispute queue?",
+      "sql": "SELECT status, count(*) AS cases FROM nd_fe_bar_catalog.deductions.case_status GROUP BY status ORDER BY status"
+    },
+    {
+      "q": "Which validation finding accounts for the most disputable dollars among open claims?",
+      "sql": "SELECT finding, sum(disputable_amount) AS disputable_usd FROM nd_fe_bar_catalog.deductions.deduction_scored LATERAL VIEW stack(6, 'duplicate', f_duplicate, 'rate above agreement', f_rate_above_agreement, 'outside promo window', f_outside_promo_window, 'no promotion on file', f_no_promotion, 'full delivery per POD', f_full_delivery, 'price matches contract', f_price_matches_list) t AS finding, hit WHERE claim_status = 'OPEN' AND hit GROUP BY finding ORDER BY disputable_usd DESC LIMIT 1"
+    },
+    {
+      "q": "What is the average time to resolve reviewed deductions, by channel?",
+      "sql": "SELECT channel, sum(avg_days_to_resolve_reviewed * reviewed_deductions) / sum(reviewed_deductions) AS avg_days_to_resolve FROM nd_fe_bar_catalog.deductions.account_kpis_monthly WHERE avg_days_to_resolve_reviewed IS NOT NULL GROUP BY channel ORDER BY channel"
+    },
+    {
+      "q": "Which portal files did not reconcile to their manifest?",
+      "sql": "SELECT file_name, portal, manifest_rows, landed_rows, status FROM nd_fe_bar_catalog.deductions.file_reconciliation WHERE status <> 'RECONCILED'"
+    },
+    {
+      "q": "Which 5 accounts have the most duplicate claims?",
+      "sql": "SELECT account_name, count_if(f_duplicate) AS duplicate_claims FROM nd_fe_bar_catalog.deductions.deduction_scored GROUP BY account_name ORDER BY duplicate_claims DESC LIMIT 5"
+    },
+    {
+      "q": "How much money is currently in dispute?",
+      "sql": "SELECT sum(recoverable_amount) AS in_dispute_usd FROM nd_fe_bar_catalog.deductions.case_status WHERE status = 'DISPUTED'"
+    },
+    {
+      "q": "Compare Portal A and Portal B disputable amounts this quarter.",
+      "sql": "SELECT portal, sum(disputable_amount) AS disputable_usd FROM nd_fe_bar_catalog.deductions.deduction_scored WHERE claim_month >= (SELECT date_trunc('QUARTER', max(claim_month)) FROM nd_fe_bar_catalog.deductions.deduction_scored) GROUP BY portal ORDER BY portal"
+    }
+  ]
+}
