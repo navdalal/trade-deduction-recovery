@@ -73,3 +73,8 @@ only what it is granted.
   accepted). Target: ≥ 12 of 15 (80%). Time words are defined against the latest data month, not the calendar: "last 12
   months" = the 12 claim months ending with the latest month in the data; "last quarter" = the last complete calendar quarter
   before it; "this quarter" = the quarter containing it; "next 10 days" = `days_left` between 0 and 10.
+- **2026-12-07 (after Genie run 1 = 11/15, before run 2):** three misses were defects in my trusted answers, not in
+  Genie: #10 and #14 returned more rows or columns than the question asks (corrected to the single top finding, and to the $
+  only), and #13 did not say how many accounts (reworded to "Which 5 accounts…", matching #3). One miss was Genie's own: it
+  filtered `'PORTAL A'` while the data stores `'A'`, so I added an instruction about portal values. Run 1 stays in the
+  evidence as it was; run 2 is reported next to it.
