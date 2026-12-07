@@ -1,0 +1,47 @@
+bundle:
+  name: trade-deduction-recovery
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: nd_fe_bar_catalog
+  schema:
+    default: deductions
+  warehouse_id:
+    lookup:
+      warehouse: Serverless Starter Warehouse
+  llm_endpoint:
+    description: drafts dispute rationales (Claude family)
+    default: databricks-claude-sonnet-4-6
+  judge_endpoint:
+    description: judges the drafts (GPT family, different from the drafter)
+    default: databricks-gpt-5-mini
+  lakebase_project:
+    default: deduction-ops
+  top_n:
+    default: "50"
+
+targets:
+  dev:
+    default: true
+    # host comes from the CLI profile (-p fe-bar) so no workspace URL is committed
+
+resources:
+  schemas:
+    deductions:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Saffron Valley Foods (fictional) trade deduction recovery. Synthetic data only.
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.deductions.name}
+      name: landing
+      comment: Raw files exactly as the retailer portals, ERP, promotion system and logistics export them.
+    reference:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.deductions.name}
+      name: reference
+      comment: Held-back demo weeks and the generator's answer key. Never read by the pipeline.

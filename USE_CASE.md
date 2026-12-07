@@ -4,12 +4,12 @@
 
 ## 1. One-line outcome
 [YOUR WORDS] Saffron Valley Foods stops writing off money it never owed. It finds and disputes invalid retailer deductions
-before the window closes, lifting recovery from **40% to 65%** and returning **≈ $0.7M a year** (≈ 4% more net profit).
+before the window closes, lifting recovery from **~28% to 65%** and returning **≈ $0.85M a year** (≈ 5% more net profit).
 
 ## 2. The problem in the customer's words
 [YOUR WORDS] "Retailers pay our invoices short and call it promo, pricing or shortage. We get 45 to 60 days to dispute.
 My four analysts match each claim against invoices and promo agreements in spreadsheets, so they only chase claims above
-about $500. Everything smaller expires. Last year we wrote off about **$0.72M** of deductions we believe were invalid."
+about $500. Everything smaller expires. Last year we wrote off about **$0.86M** of deductions we believe were invalid."
 
 ## 3. Why now
 1. **Margin pressure (lead):** input costs keep rising, and the CFO has been told to cut leakage before taking price. Trade
@@ -40,11 +40,11 @@ about $500. Everything smaller expires. Last year we wrote off about **$0.72M** 
 | Gross sales | $300M | — | Mid-size packaged foods manufacturer | — |
 | Total deductions | 5% of sales = **$15M** (~1,150/month, ~$1,100 avg) | — | Benchmark 2–15% of sales [CHECK] | — |
 | Invalid deductions | 8% = **$1.2M** | — | Survey median 5–10% [CHECK] | — |
-| Recovery of invalid $ | 40% ($0.48M); $0.72M written off | 40% → 65% | Below the ~60% median today; above it with prioritisation | **+$0.30M** |
+| Recovery of invalid $ | ~28% ($0.34M); $0.86M written off | 28% → 65% | 28% measured on our synthetic 12-month history under today's rule (35 disputes/week, largest ≥ $500 first); survey median ~60% | **+$0.44M** |
 | Analyst effort | ~13,600 claims × ~$97 ≈ $1.3M | −30% handling time | ~$97 per deduction (2012 survey) [CHECK] | **≈ $0.40M** capacity |
-| **Total** | | | | **≈ $0.7M** |
+| **Total** | | | | **≈ $0.85M** |
 
-Context: at a ~5–7% net margin [CHECK], net profit is ≈ $15–21M, so $0.7M is ≈ 4% of net profit.
+Context: at a ~5–7% net margin [CHECK], net profit is ≈ $15–21M, so $0.85M is ≈ 5% of net profit.
 Break-even logic: at ~$97 to dispute and ~60% expected recovery, a manual dispute pays only above ≈ $160–170. Ranking by
 expected value, plus AI-drafted disputes, lowers the cost per dispute, so smaller invalid claims become worth pursuing.
 
