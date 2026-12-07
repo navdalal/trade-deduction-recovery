@@ -1,0 +1,14 @@
+.databricks/
+.env
+.env.*
+*.pem
+*.key
+.databrickscfg
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+local/
+notes/
+*.zip
+deck/*.pptx
