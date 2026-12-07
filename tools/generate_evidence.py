@@ -146,12 +146,74 @@ def s03():
     b += "\n### Two verbatim v3 drafts with the facts they were given\n"
     for r in q(f"SELECT facts, dispute_reason, dispute_note FROM {S}.dispute_drafts_history WHERE prompt_version = 'v3' AND drafted_at = (SELECT max(drafted_at) FROM {S}.dispute_drafts_history WHERE prompt_version = 'v3') ORDER BY priority_rank LIMIT 2")[1]:
         b += "```\n" + red(r[0]) + "\n```\n**" + r[1] + "**: " + red(r[2]).replace("\n\n", " ").replace("\n", " ")[:900] + "\n\n"
-    b += "## 4. Judge calibration: 10 v3 drafts the grounded judge failed (labels proposed by the AI coding assistant, confirmed by the FE)\n"
+    b += "## 4. Judge calibration: 10 v3 drafts the grounded judge failed, from the first v3 batch (labels proposed by the AI coding assistant, confirmed by the FE)\n"
     b += tq(f"SELECT judge_verdict AS verdict, count(*) AS drafts, first(reason) AS example_reason FROM {S}.judge_calibration GROUP BY 1")
     b += "\nThe grounded judge was right on 1 of 10 failures reviewed: most failures flag the reversal request (required by the actionable judge), courtesy lines or restated facts. Judges were not weakened; an analyst reviews every draft before it is sent.\n"
     write("03_ml_genai.md", "Evidence 03: model, evaluation against today's process, GenAI drafts and their judges",
           "the model was trained and evaluated on held-out data against a pre-registered protocol (including where it did not win), and the AI drafts were generated, judged by a different model family, iterated and calibrated by a person.", b)
 
 
-for k, f in {"01": s01, "02": s02, "03": s03}.items():
+def pgq(sql):
+    import psycopg
+    ep = "projects/deduction-ops/branches/production/endpoints/primary"
+    with psycopg.connect(host=W.postgres.get_endpoint(name=ep).status.hosts.host, dbname="databricks_postgres", user=W.current_user.me().user_name,
+                         password=W.postgres.generate_database_credential(endpoint=ep).token, sslmode="require") as cx:
+        c = cx.execute(sql); return [d.name for d in c.description], [[str(v) for v in r] for r in c.fetchall()]
+
+
+def app_get(path, data=None):
+    import urllib.parse, urllib.request
+    url = W.apps.get("svf-deduction-recovery").url; SECRETS.append(url)
+    req = urllib.request.Request(url + path, data=urllib.parse.urlencode(data).encode() if data else None, headers=W.config.authenticate())
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k): return None
+    try:
+        r = urllib.request.build_opener(NoRedirect).open(req, timeout=180); return r.status, r.read().decode()
+    except urllib.error.HTTPError as ex: return ex.code, ""
+
+
+def s04():
+    b = "## 1. Lakebase case queue (Postgres, read live)\n" + md(*pgq("SELECT status, count(*) AS cases, round(sum(recoverable_amount)) AS disputable_usd FROM ops.cases GROUP BY 1 ORDER BY 1"))
+    b += "\n### Human edits survive every refresh (case edited, then the sync job ran again)\n" + md(*pgq(
+        "SELECT deduction_key, status, owner, left(notes, 40) AS notes, updated_at < last_refreshed_at AS refreshed_after_edit FROM ops.cases WHERE updated_at IS NOT NULL ORDER BY deduction_key"))
+    b += md(*pgq("SELECT h.deduction_key, h.source, h.field, h.old_value, left(h.new_value, 40) AS new_value FROM ops.case_history h JOIN ops.cases c USING (deduction_key) WHERE c.updated_at IS NOT NULL ORDER BY h.id"))
+    runs = {}
+    for name in ("genie_benchmark_run1.json", "genie_benchmark.json"):
+        runs[name] = json.loads(W.files.download(f"{VOL}/reference/{name}").contents.read())
+    r1, r2 = runs["genie_benchmark_run1.json"], {r["question"]: r for r in runs["genie_benchmark.json"]}
+    b += f"\n## 2. Genie benchmarks through the Conversation API (run 1: {sum(r['match'] for r in r1)}/15, run 2: {sum(r['match'] for r in r2.values())}/15)\n"
+    b += md(["question", "run 1", "run 2", "Genie run 2 result (first rows)"], [[x["question"][:75], "match" if x["match"] else "MISS: " + x["reason"][:40],
+            "match" if r2.get(x["question"].replace("Which accounts", "Which 5 accounts"), {}).get("match") else "MISS", json.dumps(r2.get(x["question"].replace("Which accounts", "Which 5 accounts"), {}).get("genie_result", ""))[:70]] for x in r1])
+    b += "Between runs (EVAL_PROTOCOL change log): 3 trusted answers corrected to ask exactly what the question asks, 1 instruction added (portal values).\n"
+    b += "\n## 3. App (runs as the signed-in user)\n" + md(["route", "HTTP status", "bytes"], [[r, *(lambda c, t: (c, len(t)))(*app_get(r))] for r in
+        ["/health", "/", "/worklist", "/worklist?expiring=1", "/case/B%7CCLM-10016124", "/genie?q=How%20many%20cases%20are%20in%20each%20status%20in%20the%20dispute%20queue%3F"]])
+    rows, orig = [], q(f"SELECT persona FROM {S}.entitlements WHERE principal = current_user()")[1][0][0]
+    for p in ("SALES_EAST", "DIRECTOR_CFS"):
+        app_get("/persona", {"persona": p}); _, wl = app_get("/worklist"); _, ov = app_get("/")
+        rows.append([p, re.search(r"(\d+) cases shown", wl).group(1), wl.count("$***"), re.findall(r"<b>([^<]+)</b><span>Deducted", ov)[0]])
+    app_get("/persona", {"persona": orig})
+    b += "\n### Same screens, two personas\n" + md(["persona", "worklist cases", "masked $ values", "overview: deducted last 12 months"], rows)
+    jid = next(j.job_id for j in W.jobs.list() if j.settings.name == "svf-deduction-cycle")
+    r = next((x for x in W.jobs.list_runs(job_id=jid, limit=10) if x.trigger and x.trigger.value in ("FILE_ARRIVAL", "RUN_JOB_TASK")
+              and x.state.result_state and x.state.result_state.value == "SUCCESS"), None)
+    b += ("\n## 4. Orchestration: one job runs every stage when a week of files lands\n"
+          "The job also has a file-arrival trigger on landing/manifests/ (the production design). In this demo workspace it never fired, "
+          "including for a fresh test job on a new folder, so job svf-release-holdback-week lands a week (data files first, manifests last) and then runs this job.\n")
+    if r:
+        full = W.jobs.get_run(r.run_id); out = []
+        for t in full.tasks:
+            o = W.jobs.get_run_output(t.run_id); last = ""
+            if o.logs: last = [l for l in o.logs.strip().splitlines() if l.startswith("{")][-1:] or [""]; last = last[0][:150]
+            out.append([t.task_key, t.state.result_state.value if t.state.result_state else t.state.life_cycle_state.value, round(((t.end_time or 0) - (t.start_time or 0)) / 60000, 1), red(last)])
+        b += f"Run `{r.run_id}`, trigger **{r.trigger.value}** (started by the release job after week 2026-11-23 landed), result **{r.state.result_state.value}**, {round((r.end_time - r.start_time) / 60000, 1)} min.\n" + md(["task", "state", "minutes", "task output (last JSON line)"], out)
+    b += "\n### Cross-check: the same numbers everywhere after the run\n" + md(["where", "open flagged or queued cases"], [
+        ["gold deduction_scored (UC, open and flagged or top 50)", q(f"SELECT count(*) FROM {S}.deduction_scored WHERE claim_status = 'OPEN' AND (rule_score > 0 OR priority_rank <= 50)")[1][0][0]],
+        ["Lakebase ops.cases currently queued (open: priority_rank set, flagged or top 50)", pgq("SELECT count(*) FROM ops.cases WHERE priority_rank IS NOT NULL AND (priority_score > 0 OR priority_rank <= 50)")[1][0][0]],
+        ["Lakebase ops.cases, all rows (cases are kept after they expire)", pgq("SELECT count(*) FROM ops.cases")[1][0][0]],
+        ["case_status (Delta copy of all Lakebase rows)", q(f"SELECT count(*) FROM {S}.case_status")[1][0][0]]])
+    write("04_ops_genie_app.md", "Evidence 04: Lakebase operations, Genie, the app and the orchestrated run",
+          "analysts' edits live in Lakebase and survive refreshes, Genie answers match trusted SQL, the app serves every screen per persona, and one job runs every stage when a file lands.", b)
+
+
+for k, f in {"01": s01, "02": s02, "03": s03, "04": s04}.items():
     if not A.only or k in A.only.split(","): f()

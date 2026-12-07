@@ -56,6 +56,7 @@ with connect() as cx:
           CAST(NULL AS STRING) AS dispute_reason, CAST(NULL AS STRING) AS ai_summary, CAST(NULL AS STRING) AS ai_dispute_note, dispute_deadline, CAST(days_left AS INT) AS days_left
           FROM {S}.deduction_scored_internal""").toPandas()
         src = pd.concat([src, more[more.deduction_key.isin(existing - set(src.deduction_key))]], ignore_index=True)
+    for c in ("priority_rank", "days_left"): src[c] = pd.to_numeric(src[c]).round().astype("Int64")  # mixed frames turn ints into floats
     src = src.astype(object).where(src.notna(), None)
     cols = ["deduction_key"] + MACHINE
     with cx.cursor() as cur:

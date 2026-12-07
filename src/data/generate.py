@@ -7,7 +7,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(globals().get("__file__", sys.ar
 from sources import R, WEEKS, D, accounts, skus, price_list, promotions, invoice_lines
 
 ap = argparse.ArgumentParser()
-for k in ("--catalog", "--schema", "--root", "--force"): ap.add_argument(k, default=None)
+for k in ("--catalog", "--schema", "--root", "--force", "--release"): ap.add_argument(k, default=None)
 A, _ = ap.parse_known_args()
 ROOT = A.root or f"/Volumes/{A.catalog}/{A.schema}"
 LAND, REF = f"{ROOT}/landing", f"{ROOT}/reference"
@@ -131,6 +131,16 @@ def ar_history(cl):  # what the team did in months 1-12 under today's rule (>= $
     return h[h.resolved_at < CUTOFF]
 
 
+def release_next_week():  # demo: land the earliest held-back week, data files first and the manifests last (the trigger watches manifests)
+    hb = f"{REF}/holdback"; weeks = sorted({f[-15:-5] if f.endswith(".json") else f[-14:-4] for d in os.listdir(hb) for f in os.listdir(f"{hb}/{d}")})
+    if not weeks: print(json.dumps({"released": None, "reason": "no held-back weeks left"})); return
+    wk, moved = weeks[0], []
+    for d in sorted(os.listdir(hb), key=lambda x: x == "manifests"):
+        for f in sorted(os.listdir(f"{hb}/{d}")):
+            if wk in f: os.makedirs(f"{LAND}/{d}", exist_ok=True); shutil.copyfile(f"{hb}/{d}/{f}", f"{LAND}/{d}/{f}"); os.remove(f"{hb}/{d}/{f}"); moved.append(f"{d}/{f}")  # copy = fresh mtime, so the file-arrival trigger sees it
+    print(json.dumps({"released_week": wk, "files": moved, "weeks_left": weeks[1:]}))
+
+
 def main():
     if os.path.exists(f"{REF}/summary.json") and str(A.force).lower() != "true":
         print(open(f"{REF}/summary.json").read()); return
@@ -166,4 +176,4 @@ def main():
     json.dump(s, open(f"{REF}/summary.json", "w"), indent=1); print(json.dumps(s))
 
 
-main()
+release_next_week() if str(A.release).lower() == "next" else main()

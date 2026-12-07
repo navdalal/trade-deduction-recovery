@@ -1,6 +1,6 @@
 # Evidence 03: model, evaluation against today's process, GenAI drafts and their judges
 
-Generated 2026-12-07 09:47 UTC by tools/generate_evidence.py from the live workspace.
+Generated 2026-12-07 13:39 UTC by tools/generate_evidence.py from the live workspace.
 
 **What this proves:** the model was trained and evaluated on held-out data against a pre-registered protocol (including where it did not win), and the AI drafts were generated, judged by a different model family, iterated and calibrated by a person.
 
@@ -40,32 +40,32 @@ Exploratory (declared in the EVAL_PROTOCOL change log before running): model vs 
 |---|---|---|---|---|---|---|---|
 | v1 | 50 | 2.0 | 16.0 | 84.0 | 90.0 | 0.0 | 90.0 |
 | v2 | 50 | 6.0 | 28.0 | 100.0 | 98.0 | 2.0 | 96.0 |
-| v3 | 50 | 20.0 | 54.0 | 100.0 | 100.0 | 12.0 | 100.0 |
+| v3 | 50 | 14.0 | 52.0 | 94.0 | 100.0 | 14.0 | 98.0 |
 
 ### Two verbatim v3 drafts with the facts they were given
 ```
-Claim: CLM-10016124 from Valebrook Club (Club)
-Deduction type: PROMO; amount claimed: $3,262.50; claim date: 2026-09-22
-Invoice: 1007758; SKU: SVF-2046; shipped: 2026-09-04; cases claimed: 450
-Claimed rate: $7.25/case; agreed promo rate in force at ship date: none (no promotion on file for this SKU and account)
+Claim: A5018834 from Elkhorn Market (Grocery)
+Deduction type: PROMO; amount claimed: $3,555.68; claim date: 2026-11-22
+Invoice: 1008978; SKU: SVF-2096; shipped: 2026-11-06; cases claimed: 284
+Claimed rate: $12.52/case; agreed promo rate in force at ship date: none (no promotion on file for this SKU and account)
 Validation findings: no promotion on file for this SKU and account
-Amount we can dispute: $3,262.50
-Documents on file: invoice 1007758; proof of delivery
+Amount we can dispute: $3,555.68
+Documents on file: invoice 1008978; proof of delivery
 ```
-**NO_PROMOTION**: Dear Valebrook Club, We are writing regarding claim CLM-10016124, submitted on 2026-09-22, for a promotional deduction of $3,262.50 against invoice 1007758 (SKU SVF-2046, ship date 2026-09-04, 450 cases at $7.25/case). Upon review, no promotion is on file for this SKU and account at the time of shipment. As a result, we are unable to support the claimed promotional rate of $7.25/case. We respectfully request that you reverse the full disputed amount of $3,262.50 back to invoice 1007758. If you believe a promotion was in place for this SKU and account, please provide supporting documentation for our review. Thank you for your attention to this matter.
+**NO_PROMOTION**: Dear Elkhorn Market, We are writing regarding deduction claim A5018834, dated 2026-11-22, in the amount of $3,555.68, taken against invoice 1008978 (SKU SVF-2096, ship date 2026-11-06, 284 cases at a claimed rate of $12.52/case). Upon review, we find that no promotion is on file for this SKU and account. Without a promotion on file to support the claimed rate of $12.52/case, we are unable to honor this deduction. We respectfully request that you reverse the full disputed amount of $3,555.68 back to invoice 1008978. Please do not hesitate to reach out if you have supporting documentation that may help resolve this matter.
 
 ```
-Claim: CLM-10018039 from Birchholt Club (Club)
-Deduction type: PROMO; amount claimed: $7,704.84; claim date: 2026-11-06
-Invoice: 1008654; SKU: SVF-2044; shipped: 2026-10-12; cases claimed: 449
-Claimed rate: $17.16/case; agreed promo rate in force at ship date: $11.15/case
-Validation findings: claimed $17.16/case vs agreed $11.15
-Amount we can dispute: $2,698.49
-Documents on file: invoice 1008654; promotion agreement for this SKU and account; proof of delivery
+Claim: A5018614 from Pinecroft Market (Grocery)
+Deduction type: SHORTAGE; amount claimed: $2,856.96; claim date: 2026-11-18
+Invoice: 1008730; SKU: SVF-2044; shipped: 2026-10-19; cases claimed: 72
+Proof of delivery: 514 of 586 cases received
+Validation findings: duplicate of A|A5017577
+Amount we can dispute: $2,856.96
+Documents on file: invoice 1008730; promotion agreement for this SKU and account; proof of delivery; earlier claim (A|A5017577)
 ```
-**RATE_ABOVE_AGREEMENT**: Dear Birchholt Club, We are writing regarding claim CLM-10018039, dated 2026-11-06, in the amount of $7,704.84, applied against invoice 1008654 (SKU SVF-2044, shipped 2026-10-12, 449 cases). Upon review, we find that the rate applied on this claim is $17.16/case. The promotion agreement on file for this SKU and account reflects an agreed promotional rate of $11.15/case as of the ship date of 2026-10-12. The claimed rate of $17.16/case exceeds the agreed rate of $11.15/case. Based on this finding, we respectfully request that you reverse the amount of $2,698.49, which represents the portion of the deduction attributable to the rate above the agreed $11.15/case. We have attached invoice 1008654, the promotion agreement for this SKU and account, and proof of delivery for your reference. Please do not hesitate to reach out if you have any questions or require additional information. Thank yo
+**DUPLICATE**: Dear Pinecroft Market, We are writing regarding deduction claim A5018614, dated 2026-11-18, in the amount of $2,856.96. This claim references invoice 1008730 for SKU SVF-2044 (shipped 2026-10-19) and asserts a shortage of 72 cases against a shipment of 586 cases. Upon review, we have identified that claim A5018614 appears to be a duplicate of claim A|A5017577, which was previously submitted and covers the same shortage event on the same invoice and SKU. Our proof of delivery on file for invoice 1008730 confirms receipt of 514 of 586 cases, consistent with the shortage already addressed under claim A|A5017577. Because this deduction duplicates an existing claim, we respectfully request that you reverse the full disputed amount of $2,856.96. Please refer to the attached documents — invoice 1008730, proof of delivery, and earlier claim A|A5017577 — for your reference. Thank you for your pro
 
-## 4. Judge calibration: 10 v3 drafts the grounded judge failed (labels proposed by the AI coding assistant, confirmed by the FE)
+## 4. Judge calibration: 10 v3 drafts the grounded judge failed, from the first v3 batch (labels proposed by the AI coding assistant, confirmed by the FE)
 | verdict | drafts | example_reason |
 |---|---|---|
 | W | 9 | Restates facts (31 days outside window, agreement on file); hedged conclusion, no new fact |

@@ -14,12 +14,36 @@ resources:
           spec:
             environment_version: "4"
 
+    release_holdback_week:
+      name: svf-release-holdback-week
+      description: Lands the next held-back week (data files first, manifests last), then runs svf-deduction-cycle. Chained because file-arrival triggers did not fire in this workspace.
+      tasks:
+        - task_key: release
+          spark_python_task:
+            python_file: ../src/data/generate.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--release", "next"]
+          environment_key: default
+        - task_key: run_cycle
+          depends_on: [{task_key: release}]
+          run_job_task:
+            job_id: ${resources.jobs.deduction_cycle.id}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+
     deduction_cycle:
       name: svf-deduction-cycle
       description: The weekly cycle when new portal files land. Governance, pipeline refresh, scoring, AI drafting and judging, then Lakebase sync.
       max_concurrent_runs: 1
       queue:
         enabled: true
+      trigger:
+        pause_status: UNPAUSED
+        file_arrival:
+          url: /Volumes/${var.catalog}/${var.schema}/landing/manifests/
+          min_time_between_triggers_seconds: 60
+          wait_after_last_change_seconds: 60
       parameters:
         - name: retrain
           default: "false"
