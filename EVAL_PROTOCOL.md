@@ -65,4 +65,7 @@ Pass: the same query returns different rows and masked values per persona, and a
 only what it is granted.
 
 ## Change log
-(none yet)
+- **2026-12-07 (after the first held-out result, before this analysis was run):** at K = 35 the rules flag only ~40 claims a
+  week, so rules-only and model select almost the same claims (model vs rules −0.6%, 95% CI −1.1% to 0.0%: no claim).
+  Added an **exploratory** sensitivity check at K = 10 and K = 20 per week, using the same split, truth and bootstrap. It is
+  reported separately and never replaces the K = 35 headline. The original K = 35 results stay as they are.
