@@ -24,7 +24,7 @@ resources:
         - name: retrain
           default: "false"
         - name: prompt_version
-          default: "v2"
+          default: "v3"
       tasks:
         - task_key: apply_governance
           sql_task:

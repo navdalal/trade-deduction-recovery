@@ -125,5 +125,33 @@ def sp_test():
     return md(["step", "result"], log) + "\nThe protected table and the control table (which exists but was never granted) return the same response, so the denial comes from permissions, not from a missing table.\n"
 
 
-for k, f in {"01": s01, "02": s02}.items():
+def s03():
+    ev = dict(q(f"SELECT metric, value FROM {S}.model_evaluation")[1])
+    g = lambda k: json.loads(ev[k]) if k in ev else None
+    b = f"## 1. Model\nUC model `{S}.deduction_recovery_model` version {g('model_version')} (alias champion): HistGradientBoosting trained on {g('train_rows')} reviewed claims from months 1–9; features known on the claim date only (EVAL_PROTOCOL.md).\n"
+    b += "\n## 2. Held-out evaluation (months 10–12, " + str(g("heldout_weeks")) + " weeks, capacity 35 disputes/week, truth = answer key)\n"
+    b += md(["policy", "invalid $ captured", "% of all invalid $"], [[p, g(f"captured_usd_{p}"), g(f"captured_pct_{p}")] for p in ("baseline_largest_over_500", "rules_only", "model")])
+    b += md(["comparison", "uplift %", "95% CI (bootstrap by week)", "claim allowed by protocol"], [
+        ["model vs today's rule", g("uplift_model_vs_baseline_pct"), g("uplift_model_vs_baseline_ci95"), g("claim_model_vs_baseline")],
+        ["model vs rules only", g("uplift_model_vs_rules_pct"), g("uplift_model_vs_rules_ci95"), g("claim_model_vs_rules")]])
+    b += f"\nPR-AUC model {g('pr_auc_model')} vs rule score {g('pr_auc_rule_score')}; Brier {g('brier_model')}.\n"
+    b += f"Exploratory (declared in the EVAL_PROTOCOL change log before running): model vs rules at 10/week {g('exploratory_K10_model_vs_rules_pct')}% (CI {g('exploratory_K10_model_vs_rules_ci95')}), at 20/week {g('exploratory_K20_model_vs_rules_pct')}% (CI {g('exploratory_K20_model_vs_rules_ci95')}). Decision: worklist priority = rule score x recoverable $, model probability shown as confidence.\n"
+    b += "\n### Model probability by planted pattern (held-out claims)\n" + tq(f"""WITH k AS (SELECT concat(portal, '|', claim_no) AS deduction_key, pattern FROM read_files('{VOL}/reference/answer_key.csv', format => 'csv', header => true, inferSchema => false))
+        SELECT k.pattern, count(*) AS claims, round(avg(p_invalid), 3) AS avg_p_invalid, round(avg(rule_score), 1) AS avg_rule_score FROM {S}.deduction_scored_internal s JOIN k USING (deduction_key)
+        WHERE s.claim_date >= '2026-06-01' AND s.claim_date < '2026-09-01' GROUP BY 1 ORDER BY 3 DESC""")
+    b += "\n## 3. GenAI dispute drafts: judge results per prompt version (judge: GPT family; drafter: Claude)\n" + tq(f"""SELECT prompt_version, count(*) AS drafts,
+        round(100 * avg(int(grounded_pass)), 0) AS grounded, round(100 * avg(int(no_invented_data_pass)), 0) AS no_invented_data, round(100 * avg(int(correct_reason_pass)), 0) AS correct_reason,
+        round(100 * avg(int(actionable_pass)), 0) AS actionable, round(100 * avg(int(all_judges_pass)), 0) AS all_four, round(100 * avg(int(code_check_pass)), 0) AS code_check_pct
+        FROM {S}.draft_evaluations WHERE evaluated_at = (SELECT max(evaluated_at) FROM {S}.draft_evaluations e2 WHERE e2.prompt_version = draft_evaluations.prompt_version) GROUP BY 1 ORDER BY 1""")
+    b += "\n### Two verbatim v3 drafts with the facts they were given\n"
+    for r in q(f"SELECT facts, dispute_reason, dispute_note FROM {S}.dispute_drafts_history WHERE prompt_version = 'v3' AND drafted_at = (SELECT max(drafted_at) FROM {S}.dispute_drafts_history WHERE prompt_version = 'v3') ORDER BY priority_rank LIMIT 2")[1]:
+        b += "```\n" + red(r[0]) + "\n```\n**" + r[1] + "**: " + red(r[2]).replace("\n\n", " ").replace("\n", " ")[:900] + "\n\n"
+    b += "## 4. Judge calibration: 10 v3 drafts the grounded judge failed (labels proposed by the AI coding assistant, confirmed by the FE)\n"
+    b += tq(f"SELECT judge_verdict AS verdict, count(*) AS drafts, first(reason) AS example_reason FROM {S}.judge_calibration GROUP BY 1")
+    b += "\nThe grounded judge was right on 1 of 10 failures reviewed: most failures flag the reversal request (required by the actionable judge), courtesy lines or restated facts. Judges were not weakened; an analyst reviews every draft before it is sent.\n"
+    write("03_ml_genai.md", "Evidence 03: model, evaluation against today's process, GenAI drafts and their judges",
+          "the model was trained and evaluated on held-out data against a pre-registered protocol (including where it did not win), and the AI drafts were generated, judged by a different model family, iterated and calibrated by a person.", b)
+
+
+for k, f in {"01": s01, "02": s02, "03": s03}.items():
     if not A.only or k in A.only.split(","): f()

@@ -18,7 +18,13 @@ WITH top AS (
       CASE WHEN deduction_type = 'PRICING' THEN concat('Invoiced price: $', format_number(invoice_price, 2), '/case; contract price at ship date: ', coalesce(concat('$', format_number(contract_price, 2)), 'unknown')) END,
       CASE WHEN deduction_type = 'SHORTAGE' THEN concat('Proof of delivery: ', coalesce(concat(CAST(cases_received AS INT), ' of ', CAST(cases_shipped AS INT), ' cases received'), 'no POD on file')) END,
       concat('Validation findings: ', coalesce(nullif(rule_reasons, ''), 'none')),
-      concat('Amount we can dispute: $', format_number(recoverable_amount, 2))) AS facts
+      concat('Amount we can dispute: $', format_number(recoverable_amount, 2)),
+      CASE WHEN :prompt_version NOT IN ('v1', 'v2') THEN concat('Documents on file: ', concat_ws('; ',
+        CASE WHEN invoice_no IS NOT NULL THEN concat('invoice ', invoice_no) END,
+        CASE WHEN agreed_rate IS NOT NULL OR f_outside_promo_window THEN 'promotion agreement for this SKU and account' END,
+        CASE WHEN deduction_type = 'PRICING' AND contract_price IS NOT NULL THEN 'contract price list' END,
+        CASE WHEN cases_received IS NOT NULL THEN 'proof of delivery' END,
+        CASE WHEN f_duplicate THEN concat('earlier claim (', regexp_extract(rule_reasons, 'duplicate of ([^,]+)', 1), ')') END)) END) AS facts
   FROM deduction_scored_internal WHERE claim_status = 'OPEN' AND priority_rank <= :top_n),
 prompts AS (
   SELECT *, CASE :prompt_version
