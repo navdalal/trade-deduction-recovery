@@ -7,12 +7,12 @@ Built for **Saffron Valley Foods**, a fictional $300M packaged snacks & beverage
 undisputed). **All data is synthetic**; every number below is in [evidence/HEADLINES.md](evidence/HEADLINES.md).
 
 ## The problem and why now
-- Retailers pay invoices short and call it promo, pricing or shortage. Four analysts match claims in spreadsheets and
-  only chase claims above ~$500, so small invalid claims expire. [YOUR WORDS]
+- Retailers short-pay us and call it promo, pricing or shortage. The analysts keep chasing the big ones above $500 and
+  ignore the small wrong ones, which then just expire.
 - In the last 12 months, **$431K** of deductions our rules flag as disputable were cleared without anyone reviewing them.
 - Today's "largest first" rule recovers ~28% of invalid dollars (measured on the 12-month history); the survey median is ~60%.
-- **Why now:** input-cost pressure means cutting leakage before taking price; retailer portals are shortening dispute
-  windows (45 and 60 days here); peers are moving to automated deduction management. [YOUR WORDS]
+- **Why now:** cost pressure means we have to cut the leakage before taking price, and peers are also moving towards
+  automated deduction management.
 
 ## What it delivers
 | Outcome for the customer | How it shows up | Proof |
@@ -44,27 +44,32 @@ Weekly retailer files land → one job refreshes everything → analysts act in 
 | Orchestration | One job: governance → pipeline → score → draft → judge / Lakebase sync | resources/ |
 
 ## Decisions and trade-offs ([DECISIONS.md](DECISIONS.md))
-1. Files in a volume over a mock ERP database, because portals really deliver files. [YOUR WORDS]
-2. Two portals merged with two flows over one portal, because duplicate claims only exist across both. [YOUR WORDS]
-3. Quarantine with a reason over failing the update, so one bad file never blocks the worklist. [YOUR WORDS]
-4. Policies on the tables people query, never on tables the pipeline reads; jobs read an internal copy. [YOUR WORDS]
-5. Priority = rules × $ over model probability, because the model did not beat the rules on held-out data (−0.6%, CI −1.1 to 0.0). The model stays as confidence. [YOUR WORDS]
-6. Batch scoring over a serving endpoint: claims arrive weekly. [YOUR WORDS]
-7. The LLM only drafts the top 50, and never ranks. [YOUR WORDS]
-8. A GPT judge for a Claude drafter, judges never weakened, and a human calibration instead. [YOUR WORDS]
-9. A Lakebase upsert over a synced table, so human edits survive. [YOUR WORDS]
-10. Release job chained to the cycle, because file-arrival triggers did not fire in this workspace (tested with a fresh job). [YOUR WORDS]
+1. Files in a volume over a mock ERP database: portals anyway give us files, so I have placed the files in a volume.
+2. Two portals merged with two flows over one portal: to create a real scenario like duplicate claims, I have taken 2 portals and merged them.
+3. Quarantine over failing the update: to keep the pipeline from failing, I quarantine bad rows with a reason so that one bad file does not break the update.
+4. Instead of defining the policies on the tables that the pipeline reads, I have kept them on the tables that people query, because jobs read an internal copy.
+5. Priority = rules × $ over model probability: the model did not beat the rules on held-out data (−0.6%, CI −1.1 to 0.0), so I kept the rules to rank and the model stays as a second opinion.
+6. Since the claims arrive weekly, I have kept batch scoring over a serving endpoint.
+7. The LLM never ranks; it only drafts the top 50.
+8. There is a GPT judge for a draft that is prepared by Claude, and human calibration is also in place.
+9. To make sure that the humans' edits survive, there is a Lakebase upsert rather than a synced table.
+10. As the file-arrival triggers did not fire in the workspace (tested with a fresh job too), I chained the release job to the cycle.
 
 ## How I used AI to build it
-- **Tools:** Claude Code as my pair engineer, with a context file of FE Bar rules (CLAUDE.md), Databricks agent skills and the
-  community FE Bar prompt library. It stopped at every decision; the choices are mine and are recorded in DECISIONS.md. [YOUR WORDS]
-- **Practices that kept it honest:** EVAL_PROTOCOL.md was committed before any result, with dated notes for every change; an
-  answer key for the synthetic data; evidence generated from the live workspace by tools/generate_evidence.py. [YOUR WORDS]
-- **Iteration story:** dispute drafts v1 → v3. On the same 50 claims, grounded went 2% → 20% and correct reason 84% → 100% (on the final run's new top 50, v3 scores 14% and 94%). The v1 drafts overstated facts,
-  computed new amounts and leaked internal terms. A review of 10 judge failures showed the judge was right on only 1, so I
-  reported the strict rate as a floor instead of weakening the judge. [YOUR WORDS]
-- **What failed** (BUILD_LOG.md): a deprecated judge endpoint silently scored 0%; the model learned history's bias against
-  small shortage claims; Genie run 1 scored 11/15 because of my own over-specified benchmark answers. [YOUR WORDS]
+- **Tools:** I used Claude Code with a context file that contains the FE Bar rules (CLAUDE.md), Databricks agent skills and
+  the community FE Bar prompt library. Claude stopped at every decision and presented the options; I made all the
+  decisions, and they are recorded in DECISIONS.md.
+- **Practices that kept it honest:** EVAL_PROTOCOL.md was committed before any results, with a date for every change, and
+  there is an answer key for the synthetic data. The evidence files are generated from the live workspace by
+  tools/generate_evidence.py.
+- **Iteration story:** I took the dispute drafts from v1 to v3. The v1 drafts overstated facts, worked out new amounts on
+  their own and leaked internal terms, so I tightened the prompt each round. On the same 50 claims, grounded went from 2%
+  to 20% and correct reason from 84% to 100% (on the final run's new top 50, v3 scores 14% and 94%). When I reviewed 10
+  judge failures, the judge was right on only 1, so I report the strict rate as a floor and did not weaken the judge.
+- **What failed** (BUILD_LOG.md): the first judge endpoint was deprecated and silently scored everything 0%, so I switched
+  it and made the job fail when judge calls return no verdict. The model picked up history's bias against small shortage
+  claims, which is why the rules rank. Genie run 1 scored 11/15 because my own benchmark answers were over-specified; I
+  corrected them, added an instruction and got 15/15.
 
 ## Run it
 ```
