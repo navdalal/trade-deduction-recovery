@@ -8,7 +8,7 @@ landed since) or from the stated value-case assumptions. All data is synthetic, 
 |---|---|---|---|---|
 | H7 | ≈ $0.85M a year: +$0.44M more recovered (recovery 28% → 65%) plus ≈ $0.40M of analyst capacity | $1.2M a year of invalid deductions at a $300M company (5% of sales deducted, 8% of that invalid); 13,600 claims × ~$97 handling, −30% | **Assumption** (value case in USE_CASE.md section 6). 28% is measured on the synthetic 12-month history; the 65% target is below the simulated capture in H2, so it is conservative | USE_CASE.md, 03 |
 | H1 | $431K of deductions our rules flag as disputable were cleared without anyone reviewing them in the last 12 months | Flagged disputable $ in claim months Dec 2025 – Nov 2026 whose AR outcome is "cleared without review" | **Measured** on synthetic data | 04 (Genie Q5), app overview |
-| H2 | With the same 35 disputes a week, working claims by matched evidence captured 95.6% of invalid dollars in held-out months, against 34.8% for today's "largest first" rule (+173%, 95% CI 117–282%) | Invalid $ (answer key) in claim months Jun–Aug 2026, 14 calendar weeks, capacity 35 per week | **Simulated** (back-test on synthetic held-out data, protocol fixed before results) | 03 |
+| H2 | With the same 35 disputes a week, the ranked worklist captured ~95% of invalid dollars in held-out months, against 34.8% for today's "largest first" rule (+173%, 95% CI 117–282%, the pre-registered model-vs-today comparison). The rules ranking we ship captured 95.6% | Invalid $ (answer key) in claim months Jun–Aug 2026, 14 calendar weeks, capacity 35 per week | **Simulated** (back-test on synthetic held-out data, protocol fixed before results) | 03 |
 | H4 | 127 of 128 portal files reconciled to their control totals; the one short file was caught automatically | All Portal A and B weekly files landed, Sep 2025 – Nov 2026 | **Measured** | 01 |
 
 ## Why you can trust it (deck slide 9)
@@ -20,8 +20,7 @@ landed since) or from the stated value-case assumptions. All data is synthetic, 
 ## Supporting figures (allowed, not headlines)
 | Exact wording | Type | Evidence |
 |---|---|---|
-| $14.0M deducted in the last 12 months; 8.2% ($1.16M) flagged as disputable | Measured | 04, app overview |
-| 49 open flagged claims ($22.8K) expire within 10 days | Measured | app overview |
+| $13.4M deducted in the last 12 months; $1.10M (8.3%) flagged as disputable (window ends at the last full month of data; the app tile counts up to today, so it shows more) | Measured | 04 (Genie Q1) |
 | Rules flag ~98% of each planted invalid pattern and 0 of the valid claims; misses are claims with no invoice reference | Measured against the answer key | 01 |
 | The model did not beat the rules: −0.6% at 35 a week (95% CI −1.1% to 0.0%), so priority = rules × $ and the model shows confidence | Simulated | 03 |
 | A non-admin service principal as Sales East saw only East claims, with every price masked | Measured | 02 |

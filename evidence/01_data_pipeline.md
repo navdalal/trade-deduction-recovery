@@ -19,10 +19,10 @@ Generated 2026-12-07 13:37 UTC by tools/generate_evidence.py from the live works
 | median_invalid_claim | 450.46 |
 | history_recovery_pct | 28.4 |
 
-Files landed per source folder: accounts 1, ar_history 1, erp_invoices 69, manifests 128, pod 66, portal_a 64, portal_b 64, price_list 1, promotions 1. The last 2 weeks are held back for the live demo.
+Files landed per source folder: accounts 1, ar_history 1, erp_invoices 69, manifests 128, pod 66, portal_a 64, portal_b 64, price_list 1, promotions 1. The last 2 weeks were held back and then released by the release job (the final run).
 
 ## 2. Latest pipeline update
-Update `f4447f7c-38f2-4508-846e-131a81f5c4e0`: state **COMPLETED**, created 2026-12-07 13:27 UTC, serverless.
+Update `…c4e0`: state **COMPLETED**, created 2026-12-07 13:27 UTC, serverless.
 
 ### Rows per table
 | table_name | rows |

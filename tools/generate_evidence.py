@@ -51,8 +51,8 @@ def s01():
     b = "## 1. Synthetic raw data (src/data/generate.py, seed 20261207)\n"
     b += md(["measure", "value"], [[k, summ[k]] for k in ("weeks", "accounts", "invoice_lines", "promotions", "claims", "invalid_claims",
              "deductions_pct_of_sales", "invalid_pct_of_deductions", "median_claim", "median_invalid_claim", "history_recovery_pct")])
-    b += "\nFiles landed per source folder: " + ", ".join(f"{k} {v}" for k, v in sorted(inv.items())) + ". The last 2 weeks are held back for the live demo.\n"
-    b += f"\n## 2. Latest pipeline update\nUpdate `{u.update_id}`: state **{u.state.value}**, created {dt.datetime.fromtimestamp(u.creation_time/1000, dt.UTC):%Y-%m-%d %H:%M} UTC, serverless.\n\n"
+    b += "\nFiles landed per source folder: " + ", ".join(f"{k} {v}" for k, v in sorted(inv.items())) + ". The last 2 weeks were held back and then released by the release job (the final run).\n"
+    b += f"\n## 2. Latest pipeline update\nUpdate `…{u.update_id[-4:]}`: state **{u.state.value}**, created {dt.datetime.fromtimestamp(u.creation_time/1000, dt.UTC):%Y-%m-%d %H:%M} UTC, serverless.\n\n"
     b += "### Rows per table\n" + tq(" UNION ALL ".join(f"SELECT '{t}' AS table_name, count(*) AS rows FROM {S}.{t}" for t in
         ["bronze_portal_a", "bronze_portal_b", "silver_deductions_conformed", "silver_deductions", "silver_quarantine", "bronze_invoices",
          "silver_invoices", "silver_pod", "silver_promotions", "silver_ar_history", "deduction_validation", "file_reconciliation", "account_kpis_monthly"]))

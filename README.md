@@ -17,7 +17,7 @@ undisputed). **All data is synthetic**; every number below is in [evidence/HEADL
 ## What it delivers
 | Outcome for the customer | How it shows up | Proof |
 |---|---|---|
-| The right claims disputed in time | Ranked worklist with days left; at the same 35 disputes a week, **95.6%** of invalid $ captured vs **34.8%** today (simulated, +173%, CI 117–282%) | evidence/03 |
+| The right claims disputed in time | Ranked worklist with days left; at the same 35 disputes a week, **~95%** of invalid $ captured vs **34.8%** today (simulated, +173%, CI 117–282%, pre-registered; the rules ranking we ship: 95.6%) | evidence/03 |
 | A dispute ready to send | AI-drafted note from matched facts; 100% actionable, 98% pass the "every $ and ID traces to the facts" check; an analyst always reviews | evidence/03 |
 | Trusted numbers | **127 of 128** files reconciled to control totals; bad rows quarantined with a reason | evidence/01 |
 | Answers in plain English | Genie matched trusted SQL on **15 of 15** questions | evidence/04 |
@@ -42,6 +42,9 @@ Weekly retailer files land → one job refreshes everything → analysts act in 
 | Genie | Space over 4 governed tables with business definitions and 15 benchmarks | src/genie/ |
 | App | Overview, worklist, case actions, Ask Genie; runs as the signed-in user | src/app/ |
 | Orchestration | One job: governance → pipeline → score → draft → judge / Lakebase sync | resources/ |
+
+The scored upload holds the docs, all evidence and the key code for each stage (built by tools/make_upload.sh to fit the
+scorer's limits). The data generator, ingest SQL, model training, app and Genie config are in the full repo.
 
 ## Decisions and trade-offs ([DECISIONS.md](DECISIONS.md))
 1. Files in a volume over a mock ERP database: portals anyway give us files, so I have placed the files in a volume.
