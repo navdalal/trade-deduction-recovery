@@ -33,7 +33,7 @@ Capacity **K = 35 disputes per week** [ASSUMPTION: 4 analysts, about half their 
 - **Uplift:** (model − baseline) ÷ baseline, and (model − rules) ÷ rules.
 - **Uncertainty:** bootstrap over the 13 held-out weeks (1,000 resamples, seed 42), reporting the 95% interval for each uplift.
 - **Secondary:** precision@K per week, PR-AUC, Brier score, and capture by deduction type.
-- **Translation to recovery rate:** captured invalid $ × an assumed 85% dispute win rate [ASSUMPTION], the same for every
+- **Translation to recovery rate:** captured invalid $ × an assumed 85% dispute win rate (an assumption), the same for every
   policy. Any recovery figure built on this is labelled **simulated**.
 
 ## 6. When we make no claim

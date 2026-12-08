@@ -1,23 +1,23 @@
 # Use case: Trade Deduction Recovery for Saffron Valley Foods
 
-*Fictional customer. All data is synthetic. Benchmarks are public industry ranges, marked [CHECK] until each source is pinned.*
+*Fictional customer. All data is synthetic. Benchmarks are public industry ranges; sources are listed at the end of section 6.*
 
 ## 1. One-line outcome
-[YOUR WORDS] Saffron Valley Foods stops writing off money it never owed. It finds and disputes invalid retailer deductions
+Saffron Valley Foods stops writing off money it never owed. We find and dispute the invalid retailer deductions
 before the window closes, lifting recovery from **~28% to 65%** and returning **≈ $0.85M a year** (≈ 5% more net profit).
 
 ## 2. The problem in the customer's words
-[YOUR WORDS] "Retailers pay our invoices short and call it promo, pricing or shortage. We get 45 to 60 days to dispute.
+"Retailers short-pay our invoices and call it promo, pricing or shortage, and we only get 45 to 60 days to dispute.
 My four analysts match each claim against invoices and promo agreements in spreadsheets, so they only chase claims above
 about $500. Everything smaller expires. Last year we wrote off about **$0.86M** of deductions we believe were invalid."
 
 ## 3. Why now
 1. **Margin pressure (lead):** input costs keep rising, and the CFO has been told to cut leakage before taking price. Trade
-   spend is the largest P&L line after cost of goods for a CPG company [CHECK].
+   spend is the second-largest P&L line after cost of goods for a CPG company, often 15–25% of gross sales.
 2. **Shrinking dispute windows:** retailers are moving to self-serve portals with stricter deadlines. One major portal
    now gives 45 days, the other 60. A claim that is not disputed in time is lost.
-3. **Peers are moving:** CPG companies are piloting AI and automation for deduction management. Automated programs report
-   80–90% recovery on the claims they pursue, versus a ~60% survey median [CHECK].
+3. **Peers are moving:** CPG companies are moving towards automated deduction management, while the survey median
+   recovery on invalid deductions is still only ~60%.
 
 ## 4. Personas
 | | Executive sponsor: **CFO** | Domain owner: **Director, Customer Financial Services** |
@@ -38,13 +38,18 @@ about $500. Everything smaller expires. Last year we wrote off about **$0.86M** 
 | Driver | Baseline | Change | Assumption | Value / yr |
 |---|---|---|---|---|
 | Gross sales | $300M | — | Mid-size packaged foods manufacturer | — |
-| Total deductions | 5% of sales = **$15M** (~1,150/month, ~$1,100 avg) | — | Benchmark 2–15% of sales [CHECK] | — |
-| Invalid deductions | 8% = **$1.2M** | — | Survey median 5–10% [CHECK] | — |
+| Total deductions | 5% of sales = **$15M** (~1,150/month, ~$1,100 avg) | — | Benchmark 2–15% of sales | — |
+| Invalid deductions | 8% = **$1.2M** | — | Survey median 5–10% | — |
 | Recovery of invalid $ | ~28% ($0.34M); $0.86M written off | 28% → 65% | 28% measured on our synthetic 12-month history under today's rule (35 disputes/week, largest ≥ $500 first); survey median ~60% | **+$0.44M** |
-| Analyst effort | ~13,600 claims × ~$97 ≈ $1.3M | −30% handling time | ~$97 per deduction (2012 survey) [CHECK] | **≈ $0.40M** capacity |
+| Analyst effort | ~13,600 claims × ~$97 ≈ $1.3M | −30% handling time | ~$97 per deduction (2012 survey; a floor today) | **≈ $0.40M** capacity |
 | **Total** | | | | **≈ $0.85M** |
 
-Context: at a ~5–7% net margin [CHECK], net profit is ≈ $15–21M, so $0.85M is ≈ 5% of net profit.
+Context: assuming a ~5–7% net margin, net profit is ≈ $15–21M, so $0.85M is ≈ 5% of net profit. (The food-processing
+sector average is nearer 3%, which would make the share larger, so 5% is the cautious figure.)
+
+Sources: deduction rates, the $97 cost and the ~60% recovery median are CRF/Attain survey figures as summarised by
+overdeduct.com's CPG deduction benchmark; trade spend share from the Promotion Optimization Institute; sector margin from
+NYU Stern (Damodaran, Jan 2026).
 Break-even logic: at ~$97 to dispute and ~60% expected recovery, a manual dispute pays only above ≈ $160–170. Ranking by
 expected value, plus AI-drafted disputes, lowers the cost per dispute, so smaller invalid claims become worth pursuing.
 

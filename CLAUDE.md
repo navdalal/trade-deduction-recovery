@@ -27,7 +27,7 @@ Services** (deductions team). They measure: invalid-deduction recovery rate and 
   Give 2–3 options with pros and cons and a recommendation. I decide.
 - Keep BUILD_LOG.md: date, what was tried, what failed, what changed and why.
 - Record every decision in DECISIONS.md (decision, options, why). I rewrite it in my own words.
-- Mark drafted narrative, opinion and decision text with [YOUR WORDS]; I rewrite it myself.
+- Flag any drafted narrative, opinion or decision text to me so I can rewrite it myself before it is committed.
 - Never print, log or commit tokens, passwords or connection strings. Never guess a CLI profile.
 
 ## 4. Engineering conventions
